@@ -149,12 +149,30 @@ Start a new session in your chosen platform and ask for something that should tr
 - **writing-skills** - Create new skills following best practices (includes testing methodology)
 - **using-superpowers** - Introduction to the skills system
 
+**Communication / Thinking Modes**
+- **caveman** - High-density terse communication mode
+- **grill-me** - One-question-at-a-time plan stress testing
+
+**Cross-Cutting Philosophy**
+- **karpathy-guidelines** - Simplicity, surgical diffs, explicit assumptions, verifiable outcomes
+
+**Optional / Fork Extensions**
+- **obsidian-markdown** - Obsidian flavored markdown conventions
+- **obsidian-canvas** - JSON Canvas conventions
+- **obsidian-wiki-maintenance** - Vault hygiene and link/metadata maintenance workflow
+
+### Agents
+
+- **code-reviewer** - Review completed implementation steps against plans and coding standards
+- **obsidian-wiki-maintainer** - Maintain Obsidian vault quality, links, metadata, and canvas-note coherence
+
 ## Philosophy
 
 - **Test-Driven Development** - Write tests first, always
 - **Systematic over ad-hoc** - Process over guessing
 - **Complexity reduction** - Simplicity as primary goal
 - **Evidence over claims** - Verify before declaring success
+- **Explicit assumptions + surgical changes** - Integrated via `karpathy-guidelines` across coding workflows
 
 Read more: [Superpowers for Claude Code](https://blog.fsck.com/2025/10/09/superpowers/)
 

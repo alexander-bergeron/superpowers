@@ -104,6 +104,16 @@ When multiple skills could apply, use this order:
 "Let's build X" → brainstorming first, then implementation skills.
 "Fix this bug" → debugging first, then domain-specific skills.
 
+## Cross-Cutting Philosophy Skills
+
+For tasks that plan, write, refactor, or review code, invoke `superpowers:karpathy-guidelines` as required background guidance after selecting the process skill (for example planning, TDD, or debugging) and before plan drafting, implementation, or review work.
+
+Order of operations for coding tasks:
+
+1. Process skill (for example `superpowers:writing-plans`, `superpowers:test-driven-development`, or `superpowers:systematic-debugging`)
+2. `superpowers:karpathy-guidelines` (assumptions, simplicity, surgical scope, verification rigor)
+3. Domain/implementation skills as needed
+
 ## Skill Types
 
 **Rigid** (TDD, debugging): Follow exactly. Don't adapt away discipline.

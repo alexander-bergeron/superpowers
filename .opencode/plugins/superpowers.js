@@ -21,12 +21,32 @@ const extractAndStripFrontmatter = (content) => {
   const body = match[2];
   const frontmatter = {};
 
-  for (const line of frontmatterStr.split('\n')) {
+  const lines = frontmatterStr.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim() || /^\s/.test(line)) continue;
+
     const colonIdx = line.indexOf(':');
     if (colonIdx > 0) {
       const key = line.slice(0, colonIdx).trim();
-      const value = line.slice(colonIdx + 1).trim().replace(/^["']|["']$/g, '');
-      frontmatter[key] = value;
+      const rawValue = line.slice(colonIdx + 1).trim();
+
+      if (rawValue === '|' || rawValue === '>') {
+        const blockLines = [];
+        for (i = i + 1; i < lines.length; i++) {
+          const nextLine = lines[i];
+          if (/^[A-Za-z0-9_-]+:/.test(nextLine)) {
+            i--;
+            break;
+          }
+          blockLines.push(nextLine.replace(/^\s{2}/, ''));
+        }
+        frontmatter[key] = rawValue === '>'
+          ? blockLines.join(' ').trim()
+          : blockLines.join('\n').trim();
+      } else {
+        frontmatter[key] = rawValue.replace(/^["']|["']$/g, '');
+      }
     }
   }
 
@@ -44,6 +64,49 @@ const normalizePath = (p, homeDir) => {
     normalized = homeDir;
   }
   return path.resolve(normalized);
+};
+
+const getSuperpowersAgents = () => {
+  const agentsDir = path.resolve(__dirname, '../../agents');
+  if (!fs.existsSync(agentsDir)) return {};
+
+  const out = {};
+  for (const entry of fs.readdirSync(agentsDir, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+
+    try {
+      const filePath = path.join(agentsDir, entry.name);
+      const raw = fs.readFileSync(filePath, 'utf8');
+      const { frontmatter, content } = extractAndStripFrontmatter(raw);
+
+      const base = path.basename(entry.name, '.md');
+      const agentName = frontmatter.name || base;
+      const namespaced = agentName.includes(':') ? agentName : `superpowers:${agentName}`;
+      const prompt = content.trim();
+      if (!prompt) continue;
+
+      const description =
+        frontmatter.description && frontmatter.description !== '|' && frontmatter.description !== '>'
+          ? frontmatter.description
+          : `Superpowers agent: ${agentName}`;
+
+      const config = {
+        description,
+        mode: frontmatter.mode || 'subagent',
+        prompt
+      };
+
+      if (frontmatter.model && frontmatter.model !== 'inherit') {
+        config.model = frontmatter.model;
+      }
+
+      out[namespaced] = config;
+    } catch {
+      continue;
+    }
+  }
+
+  return out;
 };
 
 export const SuperpowersPlugin = async ({ client, directory }) => {
@@ -91,6 +154,14 @@ ${toolMapping}
       config.skills.paths = config.skills.paths || [];
       if (!config.skills.paths.includes(superpowersSkillsDir)) {
         config.skills.paths.push(superpowersSkillsDir);
+      }
+
+      config.agent = config.agent || {};
+      const superpowersAgents = getSuperpowersAgents();
+      for (const [name, agentConfig] of Object.entries(superpowersAgents)) {
+        if (!config.agent[name]) {
+          config.agent[name] = agentConfig;
+        }
       }
     },
 

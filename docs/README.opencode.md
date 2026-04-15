@@ -12,9 +12,29 @@ Add superpowers to the `plugin` array in your `opencode.json` (global or project
 }
 ```
 
-Restart OpenCode. The plugin auto-installs via Bun and registers all skills automatically.
+Restart OpenCode. The plugin auto-installs via Bun and registers all bundled skills and agents automatically.
 
 Verify by asking: "Tell me about your superpowers"
+
+### Use this local fork directly (development)
+
+To run OpenCode against your local clone of this repository instead of remote plugin fetch:
+
+```bash
+export OPENCODE_CONFIG_DIR=/path/to/your/local/superpowers/.opencode
+```
+
+Run OpenCode from that local clone, and remove any remote `superpowers@git+...` plugin entry from your global or project OpenCode config to avoid loading two versions.
+
+Verification:
+
+```bash
+opencode run --print-logs "list available skills" 2>&1 | grep -i superpowers
+```
+
+Expected: logs show a local file plugin path like `.opencode/plugins/superpowers.js`. If you still see `superpowers@git+...`, OpenCode is loading the remote plugin too.
+
+Local mode exposes both custom skills and custom agents from this fork.
 
 ### Migrating from the old symlink-based install
 
@@ -46,7 +66,7 @@ use skill tool to list skills
 ### Loading a Skill
 
 ```
-use skill tool to load superpowers/brainstorming
+use skill tool to load brainstorming
 ```
 
 ### Personal Skills
@@ -78,7 +98,7 @@ Create project-specific skills in `.opencode/skills/` within your project.
 
 ## Updating
 
-Superpowers updates automatically when you restart OpenCode. The plugin is re-installed from the git repository on each launch.
+Superpowers updates when OpenCode refreshes the configured plugin source.
 
 To pin a specific version, use a branch or tag:
 
@@ -90,10 +110,11 @@ To pin a specific version, use a branch or tag:
 
 ## How It Works
 
-The plugin does two things:
+The plugin does three things:
 
-1. **Injects bootstrap context** via the `experimental.chat.system.transform` hook, adding superpowers awareness to every conversation.
+1. **Injects bootstrap context** via the `experimental.chat.messages.transform` hook, adding superpowers awareness to every conversation.
 2. **Registers the skills directory** via the `config` hook, so OpenCode discovers all superpowers skills without symlinks or manual config.
+3. **Registers bundled agents** via `config.agent`, so OpenCode can invoke packaged superpowers subagents from this fork.
 
 ### Tool Mapping
 
@@ -120,7 +141,7 @@ Skills written for Claude Code are automatically adapted for OpenCode:
 
 ### Bootstrap not appearing
 
-1. Check OpenCode version supports `experimental.chat.system.transform` hook
+1. Check OpenCode version supports `experimental.chat.messages.transform` hook
 2. Restart OpenCode after config changes
 
 ## Getting Help

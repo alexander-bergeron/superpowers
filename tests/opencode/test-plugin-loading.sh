@@ -78,5 +78,69 @@ else
     exit 1
 fi
 
+# Test 7: Verify config hook registers superpowers agents
+echo "Test 7: Checking agent registration via config hook..."
+if node --input-type=module <<'EOF'
+import { pathToFileURL } from 'url';
+
+const pluginPath = process.env.SUPERPOWERS_PLUGIN_FILE;
+const module = await import(pathToFileURL(pluginPath).href);
+const plugin = await module.SuperpowersPlugin({ client: {}, directory: process.cwd() });
+const cfg = {};
+await plugin.config(cfg);
+
+const required = ["superpowers:code-reviewer", "superpowers:obsidian-wiki-maintainer"];
+for (const name of required) {
+  if (!cfg.agent || !cfg.agent[name]) {
+    throw new Error(`Missing registered agent: ${name}`);
+  }
+}
+EOF
+then
+    echo "  [PASS] Config hook registered expected superpowers agents"
+else
+    echo "  [FAIL] Config hook did not register expected superpowers agents"
+    exit 1
+fi
+
+# Test 8: Verify agent metadata is preserved
+echo "Test 8: Checking registered agent metadata..."
+if node --input-type=module <<'EOF'
+import { pathToFileURL } from 'url';
+
+const pluginPath = process.env.SUPERPOWERS_PLUGIN_FILE;
+const module = await import(pathToFileURL(pluginPath).href);
+const plugin = await module.SuperpowersPlugin({ client: {}, directory: process.cwd() });
+const cfg = {
+  agent: {
+    "superpowers:obsidian-wiki-maintainer": {
+      description: "keep-me",
+      mode: "custom",
+      prompt: "keep-me"
+    }
+  }
+};
+await plugin.config(cfg);
+
+if (cfg.agent["superpowers:obsidian-wiki-maintainer"].description !== "keep-me") {
+  throw new Error("Existing agent config was overwritten");
+}
+
+const reviewer = cfg.agent["superpowers:code-reviewer"];
+if (!reviewer) {
+  throw new Error("Missing code-reviewer agent");
+}
+
+if (!reviewer.description.includes("major project step")) {
+  throw new Error(`Unexpected code-reviewer description: ${reviewer.description}`);
+}
+EOF
+then
+    echo "  [PASS] Agent metadata and conflict behavior look correct"
+else
+    echo "  [FAIL] Agent metadata or conflict behavior is incorrect"
+    exit 1
+fi
+
 echo ""
 echo "=== All plugin loading tests passed ==="

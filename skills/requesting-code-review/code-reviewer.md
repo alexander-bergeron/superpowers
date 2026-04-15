@@ -36,6 +36,12 @@ git diff {BASE_SHA}..{HEAD_SHA}
 - DRY principle followed?
 - Edge cases handled?
 
+**Karpathy Guardrails:**
+- Assumptions made explicit?
+- Simplest viable implementation used?
+- Diff is surgical and request-scoped?
+- Success criteria are objectively verifiable?
+
 **Architecture:**
 - Sound design decisions?
 - Scalability considerations?

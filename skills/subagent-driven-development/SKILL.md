@@ -11,6 +11,10 @@ Execute plan by dispatching fresh subagent per task, with two-stage review after
 
 **Core principle:** Fresh subagent per task + two-stage review (spec then quality) = high quality, fast iteration
 
+**Controller requirement:** Because subagents run with isolated context, the controller must explicitly include `superpowers:karpathy-guidelines` as background guidance when dispatching implementer and reviewer subagents for code-related tasks.
+
+Example dispatch wording: "REQUIRED BACKGROUND SKILL: Use `superpowers:karpathy-guidelines` before implementing or reviewing so assumptions stay explicit, changes stay surgical, and verification stays concrete."
+
 ## When to Use
 
 ```dot
@@ -122,6 +126,8 @@ Implementer subagents report one of four statuses. Handle each appropriately:
 - `./implementer-prompt.md` - Dispatch implementer subagent
 - `./spec-reviewer-prompt.md` - Dispatch spec compliance reviewer subagent
 - `./code-quality-reviewer-prompt.md` - Dispatch code quality reviewer subagent
+
+When dispatching any of these for code-related tasks, tell the subagent to use `superpowers:karpathy-guidelines` as required background guidance.
 
 ## Example Workflow
 
@@ -271,6 +277,7 @@ Done!
 - **superpowers:finishing-a-development-branch** - Complete development after all tasks
 
 **Subagents should use:**
+- **superpowers:karpathy-guidelines** - REQUIRED: Implementer and reviewer subagents use it as background guidance to keep work simple, scoped, and verifiable
 - **superpowers:test-driven-development** - Subagents follow TDD for each task
 
 **Alternative workflow:**

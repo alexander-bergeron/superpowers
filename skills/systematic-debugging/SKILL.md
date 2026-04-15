@@ -11,6 +11,8 @@ Random fixes waste time and create new bugs. Quick patches mask underlying issue
 
 **Core principle:** ALWAYS find root cause before attempting fixes. Symptom fixes are failure.
 
+**REQUIRED BACKGROUND SKILL:** Use `superpowers:karpathy-guidelines` to keep debugging hypotheses explicit and fixes surgical once root cause is confirmed.
+
 **Violating the letter of this process is violating the spirit of debugging.**
 
 ## The Iron Law

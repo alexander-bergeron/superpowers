@@ -21,11 +21,15 @@ export OPENCODE_CONFIG_DIR="$TEST_HOME/.config/opencode"
 
 SUPERPOWERS_DIR="$OPENCODE_CONFIG_DIR/superpowers"
 SUPERPOWERS_SKILLS_DIR="$SUPERPOWERS_DIR/skills"
+SUPERPOWERS_AGENTS_DIR="$SUPERPOWERS_DIR/agents"
 SUPERPOWERS_PLUGIN_FILE="$SUPERPOWERS_DIR/.opencode/plugins/superpowers.js"
 
 # Install skills
 mkdir -p "$SUPERPOWERS_DIR"
 cp -r "$REPO_ROOT/skills" "$SUPERPOWERS_DIR/"
+
+# Install agents
+cp -r "$REPO_ROOT/agents" "$SUPERPOWERS_DIR/"
 
 # Install plugin
 mkdir -p "$(dirname "$SUPERPOWERS_PLUGIN_FILE")"
@@ -85,4 +89,5 @@ export -f cleanup_test_env
 export REPO_ROOT
 export SUPERPOWERS_DIR
 export SUPERPOWERS_SKILLS_DIR
+export SUPERPOWERS_AGENTS_DIR
 export SUPERPOWERS_PLUGIN_FILE

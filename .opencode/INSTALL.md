@@ -14,9 +14,29 @@ Add superpowers to the `plugin` array in your `opencode.json` (global or project
 }
 ```
 
-Restart OpenCode. That's it — the plugin auto-installs and registers all skills.
+Restart OpenCode. That's it — the plugin auto-installs and registers superpowers skills and agents.
 
 Verify by asking: "Tell me about your superpowers"
+
+## Use this local fork directly (development)
+
+To run OpenCode against your local clone of this repository instead of remote plugin fetch:
+
+```bash
+export OPENCODE_CONFIG_DIR=/path/to/your/local/superpowers/.opencode
+```
+
+Run OpenCode from that local clone, and remove any remote `superpowers@git+...` plugin entry from your global or project OpenCode config to avoid loading two versions.
+
+Verification:
+
+```bash
+opencode run --print-logs "list available skills" 2>&1 | grep -i superpowers
+```
+
+Expected: logs show a local file plugin path like `.opencode/plugins/superpowers.js`. If you still see `superpowers@git+...`, OpenCode is loading the remote plugin too.
+
+Local mode exposes both custom skills and custom agents from this fork.
 
 ## Migrating from the old symlink-based install
 
@@ -41,12 +61,12 @@ Use OpenCode's native `skill` tool:
 
 ```
 use skill tool to list skills
-use skill tool to load superpowers/brainstorming
+use skill tool to load brainstorming
 ```
 
 ## Updating
 
-Superpowers updates automatically when you restart OpenCode.
+Superpowers updates when OpenCode refreshes the configured plugin source.
 
 To pin a specific version:
 

@@ -150,7 +150,7 @@ For each imported skill:
 
 Record source metadata in:
 
-- `docs/superpowers/fork-skill-sources.md`
+- `./.superpowers/fork-skill-sources.md`
 
 ## Planned File Changes
 
@@ -163,7 +163,7 @@ Record source metadata in:
 - `skills/obsidian-canvas/SKILL.md`
 - `skills/obsidian-wiki-maintenance/SKILL.md`
 - `agents/obsidian-wiki-maintainer.md`
-- `docs/superpowers/fork-skill-sources.md`
+- `./.superpowers/fork-skill-sources.md`
 
 ### Modified files
 

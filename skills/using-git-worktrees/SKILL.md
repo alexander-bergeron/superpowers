@@ -20,12 +20,11 @@ Follow this priority order:
 ### 1. Check Existing Directories
 
 ```bash
-# Check in priority order
-ls -d .worktrees 2>/dev/null     # Preferred (hidden)
-ls -d worktrees 2>/dev/null      # Alternative
+# Check preferred project-local directory
+ls -d .worktrees 2>/dev/null
 ```
 
-**If found:** Use that directory. If both exist, `.worktrees` wins.
+**If found:** Use that directory.
 
 ### 2. Check CLAUDE.md
 
@@ -50,23 +49,23 @@ Which would you prefer?
 
 ## Safety Verification
 
-### For Project-Local Directories (.worktrees or worktrees)
+### For Project-Local Directories (.worktrees)
 
-**MUST verify directory is ignored before creating worktree:**
+**MUST ensure repo `.gitignore` contains both artifact entries before creating repo-local worktree:**
 
 ```bash
-# Check if directory is ignored (respects local, global, and system gitignore)
-git check-ignore -q .worktrees 2>/dev/null || git check-ignore -q worktrees 2>/dev/null
+# Create .gitignore if missing, otherwise append only missing lines
+test -f .gitignore || touch .gitignore
+grep -qxF '/.superpowers/*' .gitignore || printf '/.superpowers/*\n' >> .gitignore
+grep -qxF '/.worktrees/*' .gitignore || printf '/.worktrees/*\n' >> .gitignore
+
+# Verify a child path inside the project-local worktree root is ignored
+git check-ignore -q .worktrees/superpowers-check
 ```
 
-**If NOT ignored:**
+**If you cannot update `.gitignore` safely:** stop and ask the user before creating repo-local artifacts.
 
-Per Jesse's rule "Fix broken things immediately":
-1. Add appropriate line to .gitignore
-2. Commit the change
-3. Proceed with worktree creation
-
-**Why critical:** Prevents accidentally committing worktree contents to repository.
+**Why critical:** Prevents accidentally committing both workflow artifacts and worktree contents to the repository.
 
 ### For Global Directory (~/.config/superpowers/worktrees)
 
@@ -85,7 +84,7 @@ project=$(basename "$(git rev-parse --show-toplevel)")
 ```bash
 # Determine full path
 case $LOCATION in
-  .worktrees|worktrees)
+  .worktrees)
     path="$LOCATION/$BRANCH_NAME"
     ;;
   ~/.config/superpowers/worktrees/*)
@@ -145,11 +144,9 @@ Ready to implement <feature-name>
 
 | Situation | Action |
 |-----------|--------|
-| `.worktrees/` exists | Use it (verify ignored) |
-| `worktrees/` exists | Use it (verify ignored) |
-| Both exist | Use `.worktrees/` |
+| `.worktrees/` exists | Use it (ensure ignore entries, verify ignored) |
 | Neither exists | Check CLAUDE.md → Ask user |
-| Directory not ignored | Add to .gitignore + commit |
+| `.gitignore` missing entries | Add `/.superpowers/*` and `/.worktrees/*` |
 | Tests fail during baseline | Report failures + ask |
 | No package.json/Cargo.toml | Skip dependency install |
 
@@ -158,7 +155,7 @@ Ready to implement <feature-name>
 ### Skipping ignore verification
 
 - **Problem:** Worktree contents get tracked, pollute git status
-- **Fix:** Always use `git check-ignore` before creating project-local worktree
+- **Fix:** Ensure `.gitignore` contains `/.superpowers/*` and `/.worktrees/*`, then verify a child path like `.worktrees/superpowers-check` with `git check-ignore`
 
 ### Assuming directory location
 
@@ -181,7 +178,8 @@ Ready to implement <feature-name>
 You: I'm using the using-git-worktrees skill to set up an isolated workspace.
 
 [Check .worktrees/ - exists]
-[Verify ignored - git check-ignore confirms .worktrees/ is ignored]
+[Ensure .gitignore contains /.superpowers/* and /.worktrees/*]
+[Verify ignored - git check-ignore confirms .worktrees/superpowers-check is ignored]
 [Create worktree: git worktree add .worktrees/auth -b feature/auth]
 [Run npm install]
 [Run npm test - 47 passing]
@@ -194,7 +192,7 @@ Ready to implement auth feature
 ## Red Flags
 
 **Never:**
-- Create worktree without verifying it's ignored (project-local)
+- Create worktree without ensuring `/.superpowers/*` and `/.worktrees/*` are in `.gitignore`
 - Skip baseline test verification
 - Proceed with failing tests without asking
 - Assume directory location when ambiguous
@@ -202,7 +200,8 @@ Ready to implement auth feature
 
 **Always:**
 - Follow directory priority: existing > CLAUDE.md > ask
-- Verify directory is ignored for project-local
+- Ensure repo `.gitignore` contains both artifact entries
+- Verify a child path inside `.worktrees/` is ignored for project-local
 - Auto-detect and run project setup
 - Verify clean test baseline
 

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Markdown skill files, OpenCode plugin JavaScript (Node built-ins only), shell-based OpenCode test scripts
 
-**Spec:** `docs/superpowers/specs/2026-04-13-local-fork-skill-and-agent-extension-design.md`
+**Spec:** `./.superpowers/specs/2026-04-13-local-fork-skill-and-agent-extension-design.md`
 
 ---
 
@@ -16,7 +16,7 @@
 
 | File | Responsibility | Action |
 |---|---|---|
-| `docs/superpowers/fork-skill-sources.md` | Attribution + source ledger for imported skills | Create |
+| `./.superpowers/fork-skill-sources.md` | Attribution + source ledger for imported skills | Create |
 | `skills/caveman/SKILL.md` | Terse communication mode skill | Create |
 | `skills/grill-me/SKILL.md` | Socratic stress-test questioning skill | Create |
 | `skills/karpathy-guidelines/SKILL.md` | Cross-cutting development philosophy skill | Create |
@@ -44,11 +44,11 @@
 ### Task 1: Add source attribution ledger
 
 **Files:**
-- Create: `docs/superpowers/fork-skill-sources.md`
+- Create: `./.superpowers/fork-skill-sources.md`
 
 - [ ] **Step 1: Create the ledger file with source URLs and licenses**
 
-Create `docs/superpowers/fork-skill-sources.md` with this exact content:
+Create `./.superpowers/fork-skill-sources.md` with this exact content:
 
 ```markdown
 # Fork Skill Source Ledger
@@ -76,14 +76,14 @@ This fork includes adapted skills from MIT-licensed sources. This file tracks or
 
 - [ ] **Step 2: Verify file exists and is non-empty**
 
-Run: `test -s docs/superpowers/fork-skill-sources.md && echo "PASS: source ledger created"`
+Run: `test -s ./.superpowers/fork-skill-sources.md && echo "PASS: source ledger created"`
 
 Expected: `PASS: source ledger created`
 
 - [ ] **Step 3: Commit**
 
 ```bash
-git add docs/superpowers/fork-skill-sources.md
+git add ./.superpowers/fork-skill-sources.md
 git commit -m "docs: add fork skill source attribution ledger"
 ```
 
